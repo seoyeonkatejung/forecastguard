@@ -2,9 +2,10 @@
 
 **Weekly retail forecasts, honest evaluation, and cost-aware stocking decisions.**
 
-- **Run the app:** [local setup](docs/local-setup.md). This is a local-first teaching prototype;
-  local workspaces keep uploaded data on your computer. A public deployment is being prepared;
-  see [hosting setup and temporary workspace limits](docs/deployment.md).
+- **Live app:** [Open ForecastGuard](https://forecastguard-kate.streamlit.app/).
+  Choose a workspace name or open either demo from the sidebar. Hosted workspaces are temporary;
+  download your results before leaving. See [hosting details](docs/deployment.md).
+- **Run locally:** [local setup](docs/local-setup.md) for persistent workspaces on your computer.
 - **Documentation:** [walkthrough](docs/user-guide.md) · [methods](docs/methods.md) · [saved workspaces](docs/workspaces.md)
 - **Reports:** [validation and example results](docs/validation.md) · [requirements mapping](docs/submission-checklist.md)
 - **Video:** [recording route and narration](docs/demo-recording.md). The final recording/video URL is a separate student submission.

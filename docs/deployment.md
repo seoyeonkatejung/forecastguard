@@ -15,4 +15,7 @@ For persistent workspaces on your own computer, follow [local setup](local-setup
 `streamlit run app.py`. The public entry point always enables session isolation; local absolute
 folder paths are not available there.
 
-A live URL will be added to the README after the deployment has been launched and verified.
+Live app: [ForecastGuard](https://forecastguard-kate.streamlit.app/).
+
+Deployed and smoke-tested on December 17, 2026. The hosted short-history demo produced the
+expected 91-unit point forecast with its validation and uncertainty limitations displayed.
