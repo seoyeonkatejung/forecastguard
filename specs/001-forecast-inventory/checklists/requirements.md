@@ -2,7 +2,7 @@
 
 **Purpose**: Validate specification completeness and quality before proceeding to implementation planning
 **Created**: 2026-10-26
-**Reviewed**: 2026-12-16 — optional paired block-bootstrap addition
+**Reviewed**: 2026-12-16 — retail-wide audience/UK suitability clarification and optional paired block-bootstrap addition
 **Feature**: [spec.md](../spec.md)
 
 ## Content Quality
@@ -62,3 +62,11 @@ and require the initial intake audit before final-test performance is inspected.
 Monte Carlo and optional bootstrap additions were reviewed against all 16 checklist items;
 Runtime acceptance remains unverified. Bootstrap is documentation only and no interval was computed.
 No workbook data were inspected and no application tests were run during specification/planning.
+
+Audience clarification reviewed December 16: the intended audience includes compatible retail
+datasets worldwide; UK retail is the design focus because the development/demo models use UK
+Online Retail II training and evaluation data. FR-001 and the intended-audience section distinguish
+this focus from a universal pretrained model or an accuracy guarantee. The original checkpoint
+remains built-in data first, with uploads deferred; future imports require dataset-specific schema,
+locale/currency, fitting, error calibration, and frozen chronological evaluation. This is document
+consistency review, not evidence that uploads or non-UK performance have been implemented/tested.

@@ -1,0 +1,53 @@
+{
+  "initial": [
+    "2009-12-07",
+    "2010-06-06"
+  ],
+  "calibration": [
+    "2010-06-07",
+    "2010-12-05"
+  ],
+  "selection": [
+    "2010-12-06",
+    "2011-06-05"
+  ],
+  "test": [
+    "2011-06-06",
+    "2011-12-04"
+  ],
+  "demo_origin": "2011-12-05",
+  "optimizer": "L-BFGS-B",
+  "use_brute": false,
+  "maxiter": 1000,
+  "error_min": 26,
+  "error_max": 52,
+  "tie_atol": 1e-08,
+  "minimum_selection_weeks": 20,
+  "cost_overage": 1.0,
+  "cost_underage": 3.0,
+  "seed": 615,
+  "non_merchandise": [
+    "POST",
+    "DOT",
+    "M",
+    "D",
+    "C2",
+    "BANK CHARGES",
+    "AMAZONFEE",
+    "ADJUST",
+    "ADJUST2",
+    "TEST001",
+    "TEST002",
+    "CRUK"
+  ],
+  "candidate_order": [
+    "SN7",
+    "ES_N_N",
+    "ES_A_N",
+    "ES_Ad_N",
+    "ES_N_A7",
+    "ES_A_A7",
+    "ES_Ad_A7"
+  ],
+  "scope": "one-product notebook demonstration"
+}

@@ -4,6 +4,27 @@
 **Prepared**: 2026-10-26. **Updated**: 2026-12-16. **Checkpoint**: November 23, 2026. **Status**: Specification and technical
 plan prepared after the user interview; implementation has not started.
 
+## Intended audience and dataset role
+
+ForecastGuard is intended for anyone working with a compatible retail sales dataset, including
+retailers outside the UK. It is especially suited to UK retail use cases because its development
+and demonstration models are trained and evaluated using UK orders from UCI Online Retail II,
+and its current defaults use UK civil dates and pounds sterling. This is a statement of design
+focus and evidence base, not a measured claim of greater accuracy for every UK dataset.
+
+Online Retail II (the local workbook `online_retail_II 2.xlsx`) is the development, training,
+calibration, validation, and held-out testing dataset; it is not the only retail dataset the product
+is intended to address. The forecasting approach fits and selects models separately for each
+product using that dataset's own historical sales. It does not deploy one pretrained UK model
+unchanged to other retailers, or reuse UK residuals, eligibility decisions, or fitted parameters
+as evidence for another dataset.
+
+The current checkpoint remains a built-in UK-data demonstration. General dataset uploads remain
+a future capability requiring schema mapping, data-quality and history checks, a declared market,
+local-date/timezone and currency configuration, and a dataset-specific chronological evaluation
+protocol frozen before its test outcomes are inspected. Broader intended use does not mean that
+arbitrary retail files or non-UK performance have already been validated.
+
 ## Instructions to the Coding Agent
 
 This is the consolidated, self-contained implementation handoff requested by the project owner.
@@ -11,7 +32,8 @@ The product requirements and technical plan below include the agreed design and 
 planning defaults. The current task authorizes documentation only; begin app implementation when
 requested. Read the [project constitution](.specify/memory/constitution.md) before implementation.
 
-Preserve these interview decisions: Online Retail II, UK only, any product selectable with explicit
+Preserve these interview decisions: Online Retail II with UK-only orders for the built-in
+development/demonstration, a broader compatible-retail-dataset audience, any product selectable with explicit
 eligibility gates, built-in data first, Monday decisions for seven days without replenishment,
 per-product seven-candidate model search including trend and weekly seasonality, empirical weekly
 forecast-error uncertainty, positive user-entered £/unit costs, eight-week mean stocking benchmark,
@@ -60,20 +82,43 @@ No model refitting or change to core acceptance is introduced. See the dedicated
 
 **Created**: 2026-10-26
 
-**Last Updated**: 2026-12-16 — optional paired block-bootstrap policy analysis.
+**Last Updated**: 2026-12-16 — retail-wide audience and UK suitability clarification; optional paired block-bootstrap policy analysis retained.
 
 **Status**: Interview complete; specified and technically planned; implementation not started.
 
-**Input**: BIOSTAT 615 Track A interactive graduate project for a UK online-retail inventory
-manager. Forecast product sales, assess reliability, and simulate independent seven-day inventory
+**Input**: BIOSTAT 615 Track A interactive graduate project for retail inventory managers
+and analysts, with a UK online-retail development and demonstration dataset.
+Forecast product sales, assess reliability, and simulate independent seven-day inventory
 choices. Original checkpoint: November 23, 2026, with approximately 20–24 planned development hours.
 The November 23 persistence/setup addition does not reschedule that checkpoint or certify delivery.
+
+### Intended audience and dataset role
+
+ForecastGuard is intended for anyone working with a compatible retail sales dataset, including
+retailers outside the UK. It is especially suited to UK retail use cases because its development
+and demonstration models are trained and evaluated using UK orders from UCI Online Retail II,
+and its current defaults use UK civil dates and pounds sterling. This is a statement of design
+focus and evidence base, not a measured claim of greater accuracy for every UK dataset.
+
+Online Retail II (the local workbook `online_retail_II 2.xlsx`) is the development, training,
+calibration, validation, and held-out testing dataset; it is not the only retail dataset the product
+is intended to address. The forecasting approach fits and selects models separately for each
+product using that dataset's own historical sales. It does not deploy one pretrained UK model
+unchanged to other retailers, or reuse UK residuals, eligibility decisions, or fitted parameters
+as evidence for another dataset.
+
+The current checkpoint remains a built-in UK-data demonstration. General dataset uploads remain
+a future capability requiring schema mapping, data-quality and history checks, a declared market,
+local-date/timezone and currency configuration, and a dataset-specific chronological evaluation
+protocol frozen before its test outcomes are inspected. Broader intended use does not mean that
+arbitrary retail files or non-UK performance have already been validated.
 
 ### User Scenarios & Testing *(mandatory)*
 
 #### User Story 1 - Inspect Sales and Compare Forecasts (Priority: P1)
 
-A manager selects any product from the built-in Online Retail II catalog, sees its UK sales history
+In the current built-in demonstration, a manager selects any product from the Online Retail II
+catalog, sees its UK sales history
 and eligibility, and compares forecasting methods for the next complete Monday–Sunday period.
 
 **Why this priority**: A valid forecast and understandable evaluation are prerequisites for a
@@ -246,7 +291,12 @@ preservation of each week's pairing. No model fitting or demand sampling is requ
 
 #### Functional Requirements
 
-- **FR-001**: The system MUST use built-in UCI Online Retail II and restrict analysis to UK orders.
+- **FR-001**: The product's intended audience MUST include users of compatible retail datasets,
+  including non-UK retailers, while identifying UK retail as the current design focus. The built-in
+  development/demonstration MUST use UCI Online Retail II restricted to UK orders. That dataset
+  supplies training, calibration, validation, and test observations; it MUST NOT be described as a
+  universally transferable pretrained model. Other datasets require their own fitting, eligibility,
+  uncertainty calibration, and chronological evaluation before recommendations are supported.
 - **FR-002**: Users MUST be able to select any catalog product; eligibility MUST be assessed using
   only information available by the selected historical decision date.
 - **FR-003**: Sales targets MUST be daily positive product-unit sales. Cancellations and returns
@@ -297,7 +347,9 @@ preservation of each week's pairing. No model fitting or demand sampling is requ
 - **FR-019**: The checkpoint MUST demonstrate a local end-to-end workflow by November 23, 2026,
   including model search, evaluation, uncertainty, EWMA, and minimal inventory comparison.
 - **FR-020**: CSV uploads, public hosting, Tableau, CUSUM, annual seasonality, holiday/price
-  predictors, shared budgets, capacity constraints, and multi-period replenishment MUST be deferred.
+  predictors, shared budgets, capacity constraints, and multi-period replenishment MUST be deferred
+  for the original checkpoint. This delivery boundary does not restrict the intended audience to UK
+  retailers or imply that broader dataset support has already been implemented.
 - **FR-021**: Statistical and optimization correctness MUST be checked against known examples,
   temporal boundary checks, future-data perturbations, and exhaustive small-distribution inventory
   searches before results are presented as valid.
@@ -416,13 +468,14 @@ preservation of each week's pairing. No model fitting or demand sampling is requ
 
 ### Assumptions
 
-- The intended user manages UK online-order inventory for independent products; no existing stock,
+- The intended user analyzes retail sales or manages retail inventory; the initial demonstration
+  represents UK online orders for independent products. No existing stock,
   lead-time pipeline, cross-product coupling, or replenishment is represented in this first version.
   The quantity is stock available at the start of the seven-day decision period.
 - Observed positive sales proxy demand only under adequate availability and complete recording.
   Product offering periods, stockouts, and publication delays cannot be established from these
   transaction fields. This is a methodological demonstration, not an operational recommendation.
-- Historical transaction timestamps are treated as UK local civil dates, available by the following
+- Built-in Online Retail II transaction timestamps are treated as UK local civil dates, available by the following
   Monday. Missing or revised reporting cannot be reconstructed and remains a disclosed limitation.
 - Public dataset access and attribution are required. No private customer data, accounts,
   authentication, or live business integrations are needed; customer identifiers are not retained
@@ -458,13 +511,45 @@ final testing, rather than additional user-confirmed interview answers.
 
 ### Summary
 
-Build a local Streamlit demonstration for UK product-unit sales using Online Retail II. Use DuckDB
+Build a retail forecasting and inventory app, initially demonstrated locally in Streamlit with
+UK product-unit sales from Online Retail II. Use DuckDB
 SQL to validate and aggregate transactions, compare seven forecasting structures per selected
 product, construct an empirical distribution of seven-day sales, monitor signed errors, and solve
 an independent single-period newsvendor problem. Retrospective inventory evaluation uses held-out
 sales under an explicit demand-proxy assumption. Neither better forecasts nor inventory savings
 are guaranteed. Keep the implementation within approximately 20–24 hours through on-demand product
 analysis, cached outputs, one simple interface, and no deployment at the checkpoint.
+
+### Intended audience and dataset-specific fitting
+
+ForecastGuard is intended for anyone working with a compatible retail sales dataset, including
+retailers outside the UK. It is especially suited to UK retail use cases because its development
+and demonstration models are trained and evaluated using UK orders from UCI Online Retail II,
+and its current defaults use UK civil dates and pounds sterling. This is a statement of design
+focus and evidence base, not a measured claim of greater accuracy for every UK dataset.
+
+Online Retail II (the local workbook `online_retail_II 2.xlsx`) is the development, training,
+calibration, validation, and held-out testing dataset; it is not the only retail dataset the product
+is intended to address. The forecasting approach fits and selects models separately for each
+product using that dataset's own historical sales. It does not deploy one pretrained UK model
+unchanged to other retailers, or reuse UK residuals, eligibility decisions, or fitted parameters
+as evidence for another dataset.
+
+The current checkpoint remains a built-in UK-data demonstration. General dataset uploads remain
+a future capability requiring schema mapping, data-quality and history checks, a declared market,
+local-date/timezone and currency configuration, and a dataset-specific chronological evaluation
+protocol frozen before its test outcomes are inspected. Broader intended use does not mean that
+arbitrary retail files or non-UK performance have already been validated.
+
+Implementation boundary: the fixed 2009–2011 dates, UK-country filter, source aliases, merchandise
+mapping, and GBP display below belong to the built-in Online Retail II protocol. Do not apply them
+silently to a different retail dataset. A future import must create a separate immutable snapshot,
+validate/map its schema and transaction semantics, document country scope, local-day boundaries and
+cost currency, and freeze coverage-appropriate chronological splits before model selection/testing.
+Retain the same seven-candidate comparison, past-only fit policy, support gates, and exact inventory
+objective when their assumptions are appropriate. Never pool another retailer's model errors into
+the new dataset's calibration bank. Non-UK applicability requires evidence on that dataset; being
+retail data alone is insufficient to guarantee supported forecasts or inventory recommendations.
 
 ### Technical Context
 
@@ -582,7 +667,8 @@ database server, deployment configuration, or abstractions without a concrete us
 3. Required usable fields: invoice identifier, product code, transaction timestamp, quantity, and
    country. Price is retained for diagnostics, not inferred inventory penalties. Customer ID and
    description are optional; missing values there do not remove otherwise valid sales.
-4. Via DuckDB SQL, normalize country whitespace/case and keep `United Kingdom`; reject unusable
+4. For the built-in UK demonstration, use DuckDB SQL to normalize country whitespace/case and
+   keep `United Kingdom`; reject unusable
    required fields, nonfinite/noninteger quantities, and invalid timestamps with counted reasons.
    Exclude cancellation invoices (case-insensitive leading `C`) and nonpositive quantities from
    positive-unit sales, preserving separate exclusion summaries. Do not retroactively erase an
@@ -611,7 +697,7 @@ Let `o` be Monday 00:00 local time. Fit through the previous Sunday; predict the
 `o,...,o+6`. Let `Y_o` be their total positive sales. Each week receives equal evaluation weight.
 No random temporal splits, overlap between target weeks, or daily-origin pseudo-replication.
 
-The default protocol uses the following complete weeks, derived from UCI's documented coverage.
+The built-in Online Retail II protocol uses the following complete weeks, derived from UCI's documented coverage.
 Confirm them in the intake audit, then freeze them before examining test outcomes:
 
 | Block | Dates inclusive | Purpose |

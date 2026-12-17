@@ -1,8 +1,21 @@
 # Data Model
 
 **Status**: Proposed schemas; no data tables or implementation created. Identifiers remain strings.
-All local timestamps use the documented UK civil-date assumption. Every derived object carries a
+The built-in demonstration uses the documented UK civil-date assumption and GBP costs. Every derived object carries a
 source checksum and protocol hash directly or through its run identifier.
+
+## Dataset scope and future compatibility
+
+The intended audience includes compatible retail datasets beyond the UK. Online Retail II is the
+UK development/training/evaluation example; it does not define a pretrained model shared across
+retailers. Forecasts, fitted parameters, selection results, and completed-error banks remain bound
+to their own dataset snapshot and protocol. No cross-dataset residual pooling is permitted.
+
+For future imports, DatasetSnapshot metadata must additionally record dataset purpose, market/country
+scope, local timezone/date interpretation, currency, source-field mapping, and compatibility status
+with reasons. Protocol splits must follow that snapshot's coverage rather than reusing the UCI dates.
+These are future import-design requirements; no upload schema or import implementation is claimed.
+UK defaults apply to the built-in example, while other retail settings require explicit validation.
 
 | Entity | Principal fields | Key and invariants |
 | --- | --- | --- |

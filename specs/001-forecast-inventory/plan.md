@@ -10,13 +10,45 @@ final testing, rather than additional user-confirmed interview answers.
 
 ## Summary
 
-Build a local Streamlit demonstration for UK product-unit sales using Online Retail II. Use DuckDB
+Build a retail forecasting and inventory app, initially demonstrated locally in Streamlit with
+UK product-unit sales from Online Retail II. Use DuckDB
 SQL to validate and aggregate transactions, compare seven forecasting structures per selected
 product, construct an empirical distribution of seven-day sales, monitor signed errors, and solve
 an independent single-period newsvendor problem. Retrospective inventory evaluation uses held-out
 sales under an explicit demand-proxy assumption. Neither better forecasts nor inventory savings
 are guaranteed. Keep the implementation within approximately 20–24 hours through on-demand product
 analysis, cached outputs, one simple interface, and no deployment at the checkpoint.
+
+## Intended audience and dataset-specific fitting
+
+ForecastGuard is intended for anyone working with a compatible retail sales dataset, including
+retailers outside the UK. It is especially suited to UK retail use cases because its development
+and demonstration models are trained and evaluated using UK orders from UCI Online Retail II,
+and its current defaults use UK civil dates and pounds sterling. This is a statement of design
+focus and evidence base, not a measured claim of greater accuracy for every UK dataset.
+
+Online Retail II (the local workbook `online_retail_II 2.xlsx`) is the development, training,
+calibration, validation, and held-out testing dataset; it is not the only retail dataset the product
+is intended to address. The forecasting approach fits and selects models separately for each
+product using that dataset's own historical sales. It does not deploy one pretrained UK model
+unchanged to other retailers, or reuse UK residuals, eligibility decisions, or fitted parameters
+as evidence for another dataset.
+
+The current checkpoint remains a built-in UK-data demonstration. General dataset uploads remain
+a future capability requiring schema mapping, data-quality and history checks, a declared market,
+local-date/timezone and currency configuration, and a dataset-specific chronological evaluation
+protocol frozen before its test outcomes are inspected. Broader intended use does not mean that
+arbitrary retail files or non-UK performance have already been validated.
+
+Implementation boundary: the fixed 2009–2011 dates, UK-country filter, source aliases, merchandise
+mapping, and GBP display below belong to the built-in Online Retail II protocol. Do not apply them
+silently to a different retail dataset. A future import must create a separate immutable snapshot,
+validate/map its schema and transaction semantics, document country scope, local-day boundaries and
+cost currency, and freeze coverage-appropriate chronological splits before model selection/testing.
+Retain the same seven-candidate comparison, past-only fit policy, support gates, and exact inventory
+objective when their assumptions are appropriate. Never pool another retailer's model errors into
+the new dataset's calibration bank. Non-UK applicability requires evidence on that dataset; being
+retail data alone is insufficient to guarantee supported forecasts or inventory recommendations.
 
 ## Technical Context
 
@@ -134,7 +166,8 @@ database server, deployment configuration, or abstractions without a concrete us
 3. Required usable fields: invoice identifier, product code, transaction timestamp, quantity, and
    country. Price is retained for diagnostics, not inferred inventory penalties. Customer ID and
    description are optional; missing values there do not remove otherwise valid sales.
-4. Via DuckDB SQL, normalize country whitespace/case and keep `United Kingdom`; reject unusable
+4. For the built-in UK demonstration, use DuckDB SQL to normalize country whitespace/case and
+   keep `United Kingdom`; reject unusable
    required fields, nonfinite/noninteger quantities, and invalid timestamps with counted reasons.
    Exclude cancellation invoices (case-insensitive leading `C`) and nonpositive quantities from
    positive-unit sales, preserving separate exclusion summaries. Do not retroactively erase an
@@ -163,7 +196,7 @@ Let `o` be Monday 00:00 local time. Fit through the previous Sunday; predict the
 `o,...,o+6`. Let `Y_o` be their total positive sales. Each week receives equal evaluation weight.
 No random temporal splits, overlap between target weeks, or daily-origin pseudo-replication.
 
-The default protocol uses the following complete weeks, derived from UCI's documented coverage.
+The built-in Online Retail II protocol uses the following complete weeks, derived from UCI's documented coverage.
 Confirm them in the intake audit, then freeze them before examining test outcomes:
 
 | Block | Dates inclusive | Purpose |

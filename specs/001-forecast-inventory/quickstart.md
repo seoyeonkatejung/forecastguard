@@ -4,6 +4,18 @@
 the package, lock file, CLI, tests, and app are implemented. Documentation creation did not install
 packages, fetch the workbook, fit models, run application tests, or launch Streamlit.
 
+## Audience and example dataset
+
+ForecastGuard is intended for users of compatible retail sales datasets, including non-UK retailers.
+It is especially suited to UK retail use cases because development and demonstration training and
+evaluation use UK Online Retail II orders with UK-date/GBP defaults. The commands below are only
+for that built-in example; they do not implement general dataset upload or establish non-UK accuracy.
+The local filename `online_retail_II 2.xlsx` refers to the UCI demonstration workbook, not a different
+model family or an application-wide restriction to that file. Training, calibration, validation and
+test blocks all come from this example. Other retailers need their own fitted models and error
+history, validated schema/locale/currency, and coverage-appropriate frozen evaluation splits.
+CSV uploads remain future work; see the specification's intended-audience section.
+
 ## Prerequisites
 
 Use the implementation's recorded Python version (proposed 3.12), a compatible exact dependency lock,

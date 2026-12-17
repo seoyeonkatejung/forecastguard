@@ -1,0 +1,68 @@
+{
+  "status": "complete",
+  "scope": "one-product methodological demonstration",
+  "python": "3.12.14",
+  "packages": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scipy": "1.18.1",
+    "statsmodels": "0.15.0",
+    "matplotlib": "3.11.2",
+    "openpyxl": "3.1.5",
+    "duckdb": "2.0.1",
+    "nbformat": "5.11.1",
+    "nbclient": "0.11.0",
+    "ipykernel": "7.4.0"
+  },
+  "source_sha256": "bcbe73b35f5b7babf197fb0cb983a11f5d9ff929078d4aa53d171b1f2df2e980",
+  "helper_sha256": "2a35ff7155d82c776bfce5df76cec2214534d723e85022b098dfa0885f0930e7",
+  "protocol_sha256": "ec89ed3f5e364f56b1d7c925fd2dd8841943cb581ee1f2588196fbe2fe943385",
+  "selection": {
+    "product": "85123A",
+    "winner": "ES_Ad_N",
+    "selected_before": "2011-06-06",
+    "protocol_sha256": "ec89ed3f5e364f56b1d7c925fd2dd8841943cb581ee1f2588196fbe2fe943385",
+    "metric": "selection weekly MAE",
+    "source_sha256": "bcbe73b35f5b7babf197fb0cb983a11f5d9ff929078d4aa53d171b1f2df2e980"
+  },
+  "requirements_sha256": "01baa23a23f89e319752e442a6442a6ac96c88637cbb5ec2ca5632e6c025aca0",
+  "technical_plan_sha256": "0743f3dc9b010b7567b29c1bc70373eb06bcec63bf38c539f994842bc0e885aa",
+  "costs": {
+    "overage": 1.0,
+    "underage": 3.0
+  },
+  "MC": {
+    "seed": 615,
+    "bit_generator": "PCG64",
+    "sizes": [
+      100,
+      1000,
+      10000
+    ],
+    "repetitions": 100,
+    "stream_scheme": "SeedSequence.spawn; independent repetitions, nested size prefixes, paired policies",
+    "sampling_version": 1,
+    "completed": true
+  },
+  "optional_bootstrap": "deferred",
+  "runtime_seconds": 40.842976084008114,
+  "artifacts": [
+    "all_forecasts.csv",
+    "audit.json",
+    "exclusions.csv",
+    "frozen_selection.json",
+    "mc_estimates.csv",
+    "mc_optima.csv",
+    "mc_summary.csv",
+    "monitoring.csv",
+    "monitoring_reference.json",
+    "policy_outcomes.csv",
+    "predictive_supports.json",
+    "pretest_forecasts.csv",
+    "protocol.json",
+    "selection_report.csv",
+    "test_distribution_scores.csv",
+    "test_summary.csv",
+    "validation_distribution_scores.csv"
+  ]
+}

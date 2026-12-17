@@ -2,6 +2,21 @@
 
 **Status**: Planned local interfaces. No external API, authentication, or upload endpoint at checkpoint.
 
+## Audience and dataset messaging
+
+The app's product description must identify its intended audience as anyone with a compatible
+retail sales dataset, including retailers outside the UK, and describe UK retail as its current
+focus because development/demo models are trained and evaluated on UK Online Retail II orders.
+Do not imply that one pretrained UK model can forecast another retailer without fitting that
+retailer's history, or that UK accuracy is guaranteed. The current workflow below is the built-in
+UK demonstration; label it accordingly. General upload is still deferred.
+
+A future import workflow must show schema/quality/history compatibility, market/country scope,
+local-day/timezone and currency assumptions, dataset-specific split dates, and separate fitting
+and uncertainty calibration before producing recommendations. The fixed UCI dates, UK-country
+filter and GBP defaults are not universal retail-data requirements. Unavailable analyses must
+explain their failed gate rather than claiming support for every file labeled retail.
+
 ## Manager workflow
 
 1. Choose any product code from the built-in catalog and a Monday origin from the fixed test period,

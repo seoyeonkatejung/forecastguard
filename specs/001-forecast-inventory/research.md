@@ -4,9 +4,32 @@
 has not been downloaded, profiled, or used to choose products. Two focused research reviews covered
 statistical design and official stack documentation; their findings are consolidated below.
 
+## Intended audience and generalization boundary
+
+ForecastGuard is intended for anyone working with a compatible retail sales dataset, including
+retailers outside the UK. It is especially suited to UK retail use cases because its development
+and demonstration models are trained and evaluated using UK orders from UCI Online Retail II,
+and its current defaults use UK civil dates and pounds sterling. This is a statement of design
+focus and evidence base, not a measured claim of greater accuracy for every UK dataset.
+
+Online Retail II (the local workbook `online_retail_II 2.xlsx`) is the development, training,
+calibration, validation, and held-out testing dataset; it is not the only retail dataset the product
+is intended to address. The forecasting approach fits and selects models separately for each
+product using that dataset's own historical sales. It does not deploy one pretrained UK model
+unchanged to other retailers, or reuse UK residuals, eligibility decisions, or fitted parameters
+as evidence for another dataset.
+
+The current checkpoint remains a built-in UK-data demonstration. General dataset uploads remain
+a future capability requiring schema mapping, data-quality and history checks, a declared market,
+local-date/timezone and currency configuration, and a dataset-specific chronological evaluation
+protocol frozen before its test outcomes are inspected. Broader intended use does not mean that
+arbitrary retail files or non-UK performance have already been validated.
+
 ## Dataset and intake
 
-**Decision**: Online Retail II, UK positive-unit sales only; preserve cancellation/exclusion counts.
+**Decision**: Use Online Retail II UK positive-unit sales for development and demonstration;
+preserve cancellation/exclusion counts. The UK-only filter describes this example, not the entire
+intended retail audience.
 **Rationale**: Transaction data exercises validation and aggregation, while roughly two years allow
 chronological calibration, selection, and testing. UCI documents missing values, wholesale customers,
 and no inventory availability fields. Workbook schemas and sheet overlap require intake inspection.

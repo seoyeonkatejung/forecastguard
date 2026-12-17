@@ -1,0 +1,51 @@
+{
+  "source_sha256": "bcbe73b35f5b7babf197fb0cb983a11f5d9ff929078d4aa53d171b1f2df2e980",
+  "sheets": [
+    {
+      "sheet": "Year 2009-2010",
+      "rows": 525461,
+      "start": "2009-12-01 07:45:00",
+      "end": "2010-12-09 20:01:00",
+      "duplicate_looking_rows_retained": 6865
+    },
+    {
+      "sheet": "Year 2010-2011",
+      "rows": 541910,
+      "start": "2010-12-01 08:26:00",
+      "end": "2011-12-09 12:50:00",
+      "duplicate_looking_rows_retained": 5268
+    }
+  ],
+  "rows": 1044848,
+  "included_units": 9451878.0,
+  "cancellation_rows_UK_including_invalid": 16349,
+  "negative_rows_UK_including_cancellations": 19741,
+  "excluded_non_merchandise_codes": [
+    "ADJUST",
+    "ADJUST2",
+    "AMAZONFEE",
+    "BANK CHARGES",
+    "C2",
+    "CRUK",
+    "D",
+    "DOT",
+    "M",
+    "POST",
+    "TEST001",
+    "TEST002",
+    "m"
+  ],
+  "sql": "\nSELECT product, CAST(stamp AS DATE) AS day, SUM(quantity) AS units\nFROM clean GROUP BY product, CAST(stamp AS DATE) ORDER BY product, day\n",
+  "overlap": [
+    {
+      "kept_sheet": "Year 2009-2010",
+      "removed_from": "Year 2010-2011",
+      "rows_removed": 22523,
+      "start": "2010-12-01 08:26:00",
+      "end": "2010-12-09 20:01:00",
+      "evidence": "Identical full-row hash multisets, including within-sheet multiplicities."
+    }
+  ],
+  "raw_rows": 1067371,
+  "duplicate_policy": "Exact matching cross-sheet overlap retained once; within-sheet duplicate-looking lines retained."
+}
