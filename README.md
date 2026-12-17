@@ -42,7 +42,7 @@ but the app does not silently replace the prepared CSV with it.
 
 ## Walk through a real scenario
 
-1. Set **Workspace folder(working directory)** in the sidebar and click **Use this workspace**. Then choose
+1. Set **Workspace folder (working directory)** in the sidebar and click **Use this workspace**. Then choose
    **Built-in UK retail demo**, choose whether to clean first, and click **Analyze built-in UK data**.
    Either demo shortcut also selects its own separate workspace automatically.
 2. Preparation reports SQL aggregates and exclusions. It automatically analyzes the first
