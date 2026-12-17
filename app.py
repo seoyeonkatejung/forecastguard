@@ -54,7 +54,9 @@ h1{letter-spacing:-1.8px!important;font-weight:750!important}h2{letter-spacing:-
 .small-note{font-size:.85rem;color:#627883}
 </style>''',unsafe_allow_html=True)
 
-VIEWS=['Overview','Forecast','Model comparison','Inventory lab','Reliability','Data & audit','Recording guide']
+VIEWS=['Overview','Forecast','Model comparison','Inventory lab','Reliability','Data & audit']
+if not HOSTED:
+    VIEWS.append('Recording guide')
 
 
 def figure(title: str,ylabel: str='Units / week') -> go.Figure:
@@ -206,6 +208,8 @@ with st.sidebar:
         st.session_state.hydrated_workspace=str(workspace.path)
         saved=workspace.state.get('choices',{})
         st.session_state['applied_costs']=(saved.get('overage',1.),saved.get('underage',3.))
+    if st.session_state.get('active_view') not in VIEWS:
+        st.session_state.active_view='Overview'
     st.radio('Workspace view',VIEWS,key='active_view',label_visibility='collapsed')
     st.divider()
     st.caption('SESSION WORKSPACE' if HOSTED else 'LOCAL WORKSPACE')
