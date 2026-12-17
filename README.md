@@ -8,7 +8,6 @@
 - **Run locally:** [local setup](docs/local-setup.md) for persistent workspaces on your computer.
 - **Documentation:** [walkthrough](docs/user-guide.md) · [methods](docs/methods.md) · [saved workspaces](docs/workspaces.md)
 - **Reports:** [validation and example results](docs/validation.md) · [requirements mapping](docs/submission-checklist.md)
-- **Video:** [recording route and narration](docs/demo-recording.md). The final recording/video URL is a separate student submission.
 - **Agentic workflow:** [AI_USAGE.md](AI_USAGE.md).
 
 ForecastGuard is intended for anyone working with compatible retail sales data. Its UK development
