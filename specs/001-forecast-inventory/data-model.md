@@ -6,7 +6,7 @@ source checksum and protocol hash directly or through its run identifier.
 
 | Entity | Principal fields | Key and invariants |
 | --- | --- | --- |
-| Workspace | workspace_id, name, schema_version, last_successful_save, relative_database_path, snapshot_id, protocol_hash, selected_product, selected_origin, costs, active_view, completed_run_refs, completed_MC_settings/refs | Local managed directory; atomic versioned manifest; validated choices; relative paths; last complete save survives failures. |
+| Workspace | workspace_id, name, schema_version, last_successful_save, relative_database_path, snapshot_id, protocol_hash, selected_product, selected_origin, costs, active_view, completed_run_refs, completed_MC_settings/refs, optional_bootstrap_settings/refs | Local managed directory; atomic versioned manifest; validated choices; relative paths; last complete save survives failures. |
 | DatasetSnapshot | snapshot_id, source_url, sha256, acquired_at, sheet_audit, coverage_start/end, aliases, exclusion_counts, completeness_assumption | Immutable raw checksum; row counts reconcile with included/excluded categories. |
 | NormalizedTransaction | source_sheet, source_row, invoice_id, product_id, timestamp_local, quantity, country, optional description/price | Source row unique within sheet; invoice/product are not a unique line key. Valid integer quantities; cancellation/return flags preserved during audit. |
 | DailySales | snapshot_id, product_id, date, units, source_row_count, filled_zero | Unique product/date; nonnegative integer units; no pre-first-sale padding. |
@@ -24,6 +24,8 @@ source checksum and protocol hash directly or through its run identifier.
 | PolicyOutcome | product_id, origin, weekly_sales_proxy, both_quantities, both_costs, both_leftovers, both_unmet, paired_savings | Same historical outcome and costs for both; savings=benchmark-optimized and may be negative. |
 | MonteCarloExperiment | experiment_id, source_run/support_hash, product_id, origin, costs, q_exact, q_benchmark, sample_sizes, repetition_count, bit_generator, root_seed, spawn_keys, stream_scheme, environment_hash, settings_version, completion_status | Past-only support; independent streams across repetitions, nested sizes within a repetition; same draws for paired policies; separate from primary decision. |
 | MonteCarloResult | experiment_id, repetition_id, sample_size, policy_means/SEs, paired_delta_mean/SE, exact_references, signed/absolute_errors, q_MC, sampled_objective, exact_cost_q_MC, regret, runtime | Key experiment/repetition/size; exact-model regret >= -1e-8; q_MC is diagnostic, not the primary recommendation. |
+| BlockBootstrapAnalysis (optional) | analysis_id, source_run, paired_outcome_hash, product_id, window_start/end, fixed_costs, dated_deltas, n, primary_length, sensitivity_lengths, repetitions, bit_generator, root_seed, stream_namespace, environment/settings_versions, completion_status | Complete paired consecutive held-out weeks; no refits; block lengths fixed before sampling; distinct from Monte Carlo streams; optional scope. |
+| BlockBootstrapResult (optional) | analysis_id, block_length, status/reason, block_count, replicate_means, observed_mean, bootstrap_SE, percentile95_low/high, bootstrap_mean/bias, stream_provenance | Same n per replicate; pairing and within-block order preserved; SE is SD of replicate means, without dividing by sqrt(R); unsupported lengths explicitly unavailable. |
 | RunManifest | run_id, source_revision/hash, python_version, dependency_lock_hash, protocol_hash, snapshot_id, seeds, generated_at, artifacts, runtime | Supports clean rerun; records failures and does not include customer identifiers. |
 
 ## Relationships and lifecycle
@@ -43,7 +45,11 @@ PolicyOutcome. A saved support and fixed costs/policies can also produce a Monte
 and per-size/repetition results; it never refits the forecast or modifies the primary decision.
 Workspace state stores completed experiment settings/references. Seed changes affect only that
 experiment; source/protocol/origin changes require compatible support before any reuse.
-RunManifest ties the full chain together.
+Completed paired PolicyOutcome records can additionally produce an optional BlockBootstrapAnalysis
+and per-length results. Their dated differences, fixed costs/window and outcome hash are immutable
+inputs; no future demand is sampled and no primary decision is recomputed. Workspace state retains
+optional settings/result references. A changed seed affects only the bootstrap result, while altered
+paired outcomes or costs invalidate that result. RunManifest ties the full chain together.
 
 Unavailable is a first-class state: `history_only`, `point_only`, `ready`, or `failed`, with reasons.
 A cost-only change creates different decisions/outcomes against existing supports, not a different

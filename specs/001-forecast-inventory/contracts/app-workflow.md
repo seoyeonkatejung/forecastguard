@@ -49,6 +49,21 @@ Persistent experiment explanation: simulated estimates are conditional on the fo
 Monte Carlo standard errors concern numerical sampling, not real-demand uncertainty or verified
 savings. A larger draw count is not additional historical evidence.
 
+## Optional block-bootstrap policy comparison
+
+Expose **Bootstrap policy comparison** only as an optional action on completed historical policy
+results. It is not a required step in forecasting, optimization, Monte Carlo, or checkpoint completion.
+Show the predefined window, product, fixed costs, n paired weeks, primary length 4, sensitivity
+lengths 2/6, R=2,000, and seed 615 before submission. Explain the minimum 20 consecutive-week and
+per-length block-count gates; incomplete windows remain unavailable without silent week removal.
+
+Display observed mean benchmark-minus-optimized cost in pounds/week, bootstrap SE, approximate 95%
+percentile interval, per-length sensitivity table, dates/counts and stability/small-sample cautions.
+Positive differences favor the optimized policy. Stream provenance and source-outcome identity are
+saved. Loading/changing settings must not refit models or alter existing primary/Monte Carlo results.
+Degenerate intervals and unavailable lengths receive explicit labels. The interface does not claim
+verified savings, a probability of policy superiority, or full model-selection uncertainty.
+
 ## Workspace workflow
 
 - On startup, open the configured local workspace or offer **Create/Open workspace**. After first
@@ -82,6 +97,15 @@ exist in the repository yet:
   uses the same numerical functions. Reject unsupported origins, nonpositive costs, sizes <2,
   repetitions <2, and noninteger/negative seeds with an explained status. Defaults match the plan.
 
+Optional CLI contract (only if the extension is implemented):
+
+- `python -m forecastguard.cli bootstrap-policy --product CODE --overage-cost VALUE
+  --underage-cost VALUE --block-length 4 --sensitivity-lengths 2 6 --replicates 2000 --seed 615`:
+  open the saved full predefined held-out window and resample paired weekly outcomes, save a
+  separate result bundle, and never refit models. Use the existing recorded test-window metadata;
+  no automatic outcome-driven window search. Reject invalid settings and explain missing/gapped
+  or short histories. This command is a planned optional interface, not an executable feature today.
+
 All commands accept `--workspace PATH`, defaulting to `workspaces/default`. `prepare` copies the
 source snapshot and creates the file-backed `sales.duckdb`; a repeated prepare with the same checksum
 and protocol reuses compatible prepared data. A changed source creates a new snapshot and invalidates
@@ -107,6 +131,10 @@ The containing workspace also includes its managed source, `sales.duckdb`, and a
 `runs/` are complete and immutable before the manifest references them. Completed Monte Carlo
 bundles hold generator/stream/settings metadata, source-support identity, per-repetition results and
 summaries; the workspace remembers their settings and references separately from primary analyses.
+
+Optional bootstrap bundles contain paired-outcome identity, dates and fixed costs, per-length
+settings/stream provenance, replicate means, interval/SE summaries and status. The workspace stores
+completed optional settings/references separately from Monte Carlo and primary analysis bundles.
 
 Scope has no CSV-import contract yet. A future upload feature must define its own schema and
 validation before implementation; do not silently expose arbitrary workbook or query execution.

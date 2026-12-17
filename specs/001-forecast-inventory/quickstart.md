@@ -76,6 +76,26 @@ simulation results but not forecasts or exact recommendations. Save/restart/reop
 experiment. Use fixed-draw fixtures for numerical checks; do not require every random run to be
 closer at larger sizes. Confirm conditional-model and numerical-error labels are visible.
 
+## Optional block-bootstrap validation (after the core workflow)
+
+If implemented, use **Bootstrap policy comparison** on a completed per-product historical policy
+report or the optional `bootstrap-policy` CLI described in the interface contract. Use the full
+predefined paired test window, costs fixed across weeks, primary length 4, sensitivity lengths 2/6,
+2,000 replicates per supported length and root seed 615. These are planning defaults, not validated
+optimal settings. No forecasts are refitted and no predictive demand values are generated.
+
+Check observed benchmark-minus-optimized weekly cost, bootstrap SE (SD of replicate means, with no
+sqrt(R) division), approximate 95% percentile interval, block-count/length sensitivity, dates and n.
+Use fixed-index block/truncation fixtures and constant-difference cases for numerical checks. Reject
+short/gapped histories, duplicate dates and incomplete pairs. Show explicit reasons for unavailable
+lengths. With about 26 test weeks, keep the exploratory small-sample/stability warnings visible.
+
+Save/restart/reopen: reproduce compatible settings, replicate means and summaries in the locked
+environment. New seeds affect only this optional result. Check that forecasts, quantities and Monte
+Carlo bundles are unchanged. If the extension is deferred or its history gate fails, record optional
+not-implemented/unavailable status without marking the core app or required Monte Carlo incomplete.
+No bootstrap intervals or runtime acceptance have been computed by this documentation amendment.
+
 ## Expected outcomes
 
 1. Inspect the preparation report: sheet ranges and row/exclusion counts reconcile; UK product/day
@@ -101,6 +121,9 @@ closer at larger sizes. Confirm conditional-model and numerical-error labels are
 
 9. Complete the Monte Carlo validation above for one supported example. Check no new model fitting
    occurs, samples use only saved origin-appropriate support, and persisted settings/results restore.
+
+10. If implementing the optional extension, complete the paired block-bootstrap validation above;
+    otherwise record that it is deferred. No favorable interval or policy advantage is required.
 
 See [data-model.md](data-model.md) and [app-workflow.md](contracts/app-workflow.md) for contracts.
 Implementation evidence is required before marking any of these scenarios passed.

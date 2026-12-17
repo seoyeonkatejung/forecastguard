@@ -115,6 +115,25 @@ as evidence of generalization. Those choices add expense or misleading interpret
 and the 2–4 hour implementation estimate are explicit design defaults. Actual runtime and numerical
 results require implementation. Historical held-out policy replay remains the principal comparison.
 
+## Optional paired block bootstrap (added 2026-12-16)
+
+**Decision**: Optionally resample overlapping consecutive blocks of completed held-out weekly paired
+inventory cost differences for one product. Default length 4, sensitivity 2/6, R=2,000, seed 615;
+report observed mean, bootstrap SE and approximate 95% percentile interval without refitting models.
+**Rationale**: Monte Carlo estimates numerical expectations under a fitted demand distribution;
+this extension instead explores sampling variability of the recorded mean policy difference while
+retaining some temporal dependence. Pairing avoids treating the policies' common weeks independently.
+**Alternatives considered**: Independent-week resampling without dependence justification, separate
+resampling of the policies, full nested model-refit bootstrap, and presenting a probability of verified
+savings. These break pairing, add excessive scope, or overstate the available evidence.
+**Assumptions and limits**: Approximately stable short-memory differences; block-length sensitivity;
+short/gapped-history gates; no full model-selection uncertainty or recovery of latent demand. With
+about 26 test weeks, results are exploratory. Numeric gates/settings are project defaults, not
+statistical guarantees. Omitting this optional extension does not block core acceptance.
+**Source**: [CMU, Simulation for Inference: The Bootstrap](https://www.stat.cmu.edu/~cshalizi/dst/18/lectures/18/lecture-18.html).
+**Scope**: One saved product report at a time, existing NumPy stack, separately estimated 2–3 hours
+subject to implementation checks; independent stream/cache namespace and saved workspace references.
+
 ## Resolved uncertainties and remaining evidence
 
 All decisions needed to plan are resolved. Exact source headers, duplicate counts, product eligibility,

@@ -4,7 +4,7 @@
 
 **Created**: 2026-10-26
 
-**Last Updated**: 2026-11-23 — workspace persistence, local setup, and Monte Carlo experiments.
+**Last Updated**: 2026-12-16 — optional paired block-bootstrap policy analysis.
 
 **Status**: Interview complete; specified and technically planned; implementation not started.
 
@@ -136,6 +136,35 @@ optimization against hand calculations and exact expected costs.
    **When** the experiment is rerun or reopened, **Then** its random samples/results reproduce;
    changing the experiment seed does not change the fitted forecast or exact recommendation.
 
+### User Story 6 - Assess Policy Differences with an Optional Block Bootstrap (Priority: P3, Optional)
+
+A student or reviewer examines how variable the average simulated inventory cost advantage is
+across the recorded held-out evaluation weeks, without refitting forecasting models or changing
+the recommended stocking policy.
+
+**Why this priority**: This optional inference extension complements the Monte Carlo numerical
+experiment. It uses actual held-out policy differences rather than new draws from the forecast
+distribution, and remains outside the required core/checkpoint workflow.
+
+**Independent Test**: Supply a dated, consecutive series of paired held-out costs and fixed block
+indices; verify resampled mean differences, bootstrap standard error, interval endpoints, and
+preservation of each week's pairing. No model fitting or demand sampling is required.
+
+**Acceptance Scenarios**:
+
+1. **Given** a complete supported evaluation window with fixed costs, **When** this optional analysis
+   is requested, **Then** the report shows the observed mean benchmark-minus-optimized cost in
+   pounds per week, an approximate 95% bootstrap interval, bootstrap standard error, and settings.
+2. **Given** blocks of consecutive paired weekly outcomes, **When** resampled, **Then** both policies
+   retain the same week within every pair, temporal order is retained within each block, and all
+   replicates have the original evaluation length.
+3. **Given** a short or gapped evaluation window, invalid settings, or incompatible saved outcomes,
+   **When** requested, **Then** the analysis explains its unavailability instead of dropping weeks,
+   bridging gaps, or selecting a favorable evaluation period.
+4. **Given** a completed result, **When** reopened, **Then** its configuration and interval reproduce
+   in the locked environment. Reports identify dependence/stability assumptions, block-length
+   sensitivity, and the absence of model-refitting or model-selection uncertainty.
+
 ### Edge Cases
 
 - Missing required fields; unparseable dates; noninteger quantities; cancellation invoices;
@@ -153,6 +182,9 @@ optimization against hand calculations and exact expected costs.
 
 - Monte Carlo repetitions with rare support values not sampled, zero estimated standard error,
   tied sample-optimal quantities, invalid sample settings, and reproducibility after workspace reload.
+
+- Optional bootstrap: too few complete weeks, gaps or duplicate dates, unpaired outcomes, changed
+  costs/window, all-constant differences, insufficient blocks, and unsupported saved-result versions.
 
 ## Requirements *(mandatory)*
 
@@ -243,6 +275,21 @@ optimization against hand calculations and exact expected costs.
   distinguish Monte Carlo numerical error from demand/forecast uncertainty and MUST NOT present
   within-model simulation gains as evidence of better held-out outcomes or verified savings.
 
+- **FR-028 (Optional Extension)**: The system MAY provide a per-product moving-block bootstrap of
+  paired held-out weekly inventory cost differences. If implemented, it MUST use the same fixed
+  costs and predefined evaluation window for both policies, preserve pairs and within-block order,
+  and resample recorded outcomes rather than refitting models or generating predictive demand.
+- **FR-029 (Conditional)**: When the optional extension is enabled, it MUST report the observed mean
+  benchmark-minus-optimized cost, bootstrap standard error, approximate 95% percentile interval,
+  evaluation dates/count, replicate count, seed, block length, and prespecified block-length
+  sensitivity. Short/gapped windows MUST receive an explained unavailable status; no outcome-driven
+  window or block-length selection is permitted.
+- **FR-030 (Conditional)**: Optional bootstrap settings, outcome identity, random-stream provenance,
+  and complete results MUST persist in the workspace. Reports MUST distinguish this uncertainty
+  analysis from Monte Carlo numerical error and forecast intervals, disclose dependence/stability
+  and small-sample limitations, and state that model refitting/selection uncertainty and verified
+  business savings are not established. Omitting the optional extension MUST NOT fail core readiness.
+
 ### Key Entities *(include if feature involves data)*
 
 - **Workspace**: Named local collection of prepared data, saved choices, protocol, and compatible
@@ -259,6 +306,8 @@ optimization against hand calculations and exact expected costs.
 - **Monitoring record**: Completed error, EWMA state, frozen limits, and review alert.
 - **Monte Carlo experiment**: Saved predictive support, fixed policies/costs, sample-size and seed
   configuration, repeated estimates, standard errors, sampled optima, and exact-model regret.
+- **Block-bootstrap analysis (optional)**: Paired held-out outcomes, fixed costs/window, block
+  lengths, bootstrap settings/streams, replicate means, standard error, intervals, and limitations.
 - **Experiment record**: Dataset and source versions, protocol, configuration, outputs, and limitations.
 
 ## Success Criteria *(mandatory)*
@@ -300,6 +349,15 @@ optimization against hand calculations and exact expected costs.
   within absolute tolerance 0.00000001. Identical saved random configuration reproduces the
   experiment in the locked environment, and a new seed leaves primary exact results unchanged.
 
+- **SC-013 (Conditional)**: If the optional bootstrap is implemented, one eligible product report
+  includes the observed mean paired cost difference, bootstrap standard error, approximate 95%
+  interval, and every prespecified sensitivity result or reason unavailable. Constant-difference
+  fixtures give their exact mean, zero bootstrap standard error, and a degenerate interval.
+- **SC-014 (Conditional)**: Fixed-index fixtures preserve pairs and within-block order, produce the
+  intended number of weeks, and match direct mean/interval calculations. Same-input saved analyses
+  reproduce; gapped/short windows are withheld; bootstrap changes leave forecasts, inventory
+  quantities, and Monte Carlo results unchanged. These criteria apply only when implemented.
+
 ## Assumptions
 
 - The intended user manages UK online-order inventory for independent products; no existing stock,
@@ -325,5 +383,9 @@ optimization against hand calculations and exact expected costs.
   distribution. It adds no demand observations or tail support. More draws reduce numerical
   sampling error, not uncertainty caused by an incorrect demand model. Historical held-out sales
   replay remains the principal check of policy performance. No new forecasting model is introduced.
+- The block bootstrap is an optional post-evaluation extension, not a prerequisite for the core
+  app, Monte Carlo experiment, or original checkpoint. It assumes approximately stable paired loss
+  differences with short-range dependence over the evaluation window; resampling does not repair
+  structural breaks, stockout censoring, or insufficient history. No model is refitted or reselected.
 - There are no additional course-rubric constraints. The checkpoint is a working local project;
   public deployment and optional visual dashboards follow only if time remains afterward.

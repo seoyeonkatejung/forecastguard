@@ -3,7 +3,7 @@
 <h1>Specification Quality Checklist: ForecastGuard Forecasting and Inventory Decisions</h1>
 <p><strong>Purpose</strong>: Validate specification completeness and quality before proceeding to implementation planning
 <strong>Created</strong>: 2026-10-26
-<strong>Reviewed</strong>: 2026-11-23 — persistence, local setup, and Monte Carlo additions
+<strong>Reviewed</strong>: 2026-12-16 — optional paired block-bootstrap addition
 <strong>Feature</strong>: <a href="../spec.md">spec.md</a></p>
 <h2>Content Quality</h2>
 <ul>
@@ -36,24 +36,37 @@ or statistical performance. Scientific methods are requirements here; framework/
 are confined to the technical plan and consolidated coding-agent handoff.</p>
 <p>Evidence mapping:</p>
 <ul>
-<li>FR-001–005: Story1 scenarios and data/temporal boundary cases; SC-006 and SC-008.</li>
-<li>FR-006–008: Story1 scenario3; SC-002 and SC-006; fixed validation/test separation.</li>
-<li>FR-009–011: Story2 scenario4; SC-003 and SC-004; explicit distribution and score requirements.</li>
-<li>FR-012: Story3; SC-008 and frozen-reference monitoring checks.</li>
-<li>FR-013–017: Story2; SC-004–005 and invalid-cost/sales-proxy edge cases.</li>
-<li>FR-018 and FR-021: SC-006–007 and known-answer correctness requirements.</li>
-<li>FR-019–020: SC-001 and explicit checkpoint/deferral boundaries.</li>
-<li>FR-022–024: Story4, SC-009–010; durable resume, version checks, and clean local setup.</li>
-<li>FR-025–027: Story5, SC-011–012; seeded paired sampling, exact references, sample-average
-optimization/regret, numerical-error interpretation and experiment persistence.</li>
+<li><p>FR-001–005: Story1 scenarios and data/temporal boundary cases; SC-006 and SC-008.</p>
+</li>
+<li><p>FR-006–008: Story1 scenario3; SC-002 and SC-006; fixed validation/test separation.</p>
+</li>
+<li><p>FR-009–011: Story2 scenario4; SC-003 and SC-004; explicit distribution and score requirements.</p>
+</li>
+<li><p>FR-012: Story3; SC-008 and frozen-reference monitoring checks.</p>
+</li>
+<li><p>FR-013–017: Story2; SC-004–005 and invalid-cost/sales-proxy edge cases.</p>
+</li>
+<li><p>FR-018 and FR-021: SC-006–007 and known-answer correctness requirements.</p>
+</li>
+<li><p>FR-019–020: SC-001 and explicit checkpoint/deferral boundaries.</p>
+</li>
+<li><p>FR-022–024: Story4, SC-009–010; durable resume, version checks, and clean local setup.</p>
+</li>
+<li><p>FR-025–027: Story5, SC-011–012; seeded paired sampling, exact references, sample-average
+optimization/regret, numerical-error interpretation and experiment persistence.</p>
+</li>
+<li><p>FR-028–030: Optional Story6 and conditional SC-013–014; paired moving blocks, complete-window
+gates, approximate percentile interval, correct SE, sensitivity, assumptions and persistence.
+Conditional requirements do not make this extension a core/checkpoint acceptance gate.</p>
+</li>
 </ul>
 <p>Interview changes retained: any product selectable (not restricted to demo examples); built-in data
 first; trend and seasonality included; per-product model search required; weekly decisions; both
 positive user costs; historical sales policy replay; local checkpoint; no extra course constraints.</p>
 <p>Technical defaults, including eligibility and four 26-week blocks, are identified as design defaults
-and require the initial intake audit before final-test performance is inspected. The workspace/setup
-and Monte Carlo additions were reviewed against all 16 checklist items; runtime acceptance remains
-unverified. No workbook data were inspected and no application tests were run during
-specification/planning.</p>
+and require the initial intake audit before final-test performance is inspected. The workspace/setup,
+Monte Carlo and optional bootstrap additions were reviewed against all 16 checklist items;
+Runtime acceptance remains unverified. Bootstrap is documentation only and no interval was computed.
+No workbook data were inspected and no application tests were run during specification/planning.</p>
 
 </body></html>

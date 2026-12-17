@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ForecastGuard — Coding Agent Specification</title><style>body{max-width:1050px;margin:2rem auto;padding:0 1.4rem;font:16px/1.65 system-ui,sans-serif;color:#20252b}h1,h2,h3,h4{line-height:1.3;margin-top:1.6em}a{color:#165ba8}pre{overflow:auto;padding:1rem;background:#f3f5f7;border-radius:6px}code{font-size:.9em}table{border-collapse:collapse;display:block;overflow:auto;width:100%}th,td{border:1px solid #d4dce5;padding:.5rem;text-align:left;vertical-align:top}th{background:#edf2f7}blockquote{border-left:4px solid #bbcbdc;margin-left:0;padding-left:1rem}li{margin:.3rem 0}@media print{body{max-width:none;font-size:11pt}pre,table{white-space:pre-wrap}a{color:inherit}}</style></head><body>
 <h1>ForecastGuard — Coding Agent Specification</h1>
 <p><strong>Project</strong>: BIOSTAT 615 graduate statistical computing final project, Track A interactive web app.
-<strong>Prepared</strong>: 2026-10-26. <strong>Updated</strong>: 2026-11-23. <strong>Checkpoint</strong>: November 23, 2026. <strong>Status</strong>: Specification and technical
+<strong>Prepared</strong>: 2026-10-26. <strong>Updated</strong>: 2026-12-16. <strong>Checkpoint</strong>: November 23, 2026. <strong>Status</strong>: Specification and technical
 plan prepared after the user interview; implementation has not started.</p>
 <h2>Instructions to the Coding Agent</h2>
 <p>This is the consolidated, self-contained implementation handoff requested by the project owner.
@@ -40,10 +40,15 @@ product/week, comparing 100/1,000/10,000 draws over 100 repetitions, exact refer
 paired-policy cost differences, numerical standard errors, and sample-average optimization with
 exact-model regret. Preserve the exact primary recommendation and held-out historical evaluation.
 Persist experiment configuration/results with the workspace; implementation has not started.</p>
+<p>Optional addition (December 16): paired moving-block bootstrap of completed held-out weekly
+inventory cost differences, with 2,000 replicates, primary four-week blocks, two-/six-week sensitivity,
+bootstrap standard error and approximate 95% percentile interval. Keep it optional, require complete
+paired histories, disclose short-sample/stability limits, and persist separate settings/results.
+No model refitting or change to core acceptance is introduced. See the dedicated design below.</p>
 <h2>Product Specification</h2>
 <p><strong>Feature Branch</strong>: None created; feature directory is independent of a branch.</p>
 <p><strong>Created</strong>: 2026-10-26</p>
-<p><strong>Last Updated</strong>: 2026-11-23 — workspace persistence, local setup, and Monte Carlo experiments.</p>
+<p><strong>Last Updated</strong>: 2026-12-16 — optional paired block-bootstrap policy analysis.</p>
 <p><strong>Status</strong>: Interview complete; specified and technically planned; implementation not started.</p>
 <p><strong>Input</strong>: BIOSTAT 615 Track A interactive graduate project for a UK online-retail inventory
 manager. Forecast product sales, assess reliability, and simulate independent seven-day inventory
@@ -151,6 +156,31 @@ exact-model cost regret, without replacing the app's primary recommendation.</li
 <strong>When</strong> the experiment is rerun or reopened, <strong>Then</strong> its random samples/results reproduce;
 changing the experiment seed does not change the fitted forecast or exact recommendation.</li>
 </ol>
+<h4>User Story 6 - Assess Policy Differences with an Optional Block Bootstrap (Priority: P3, Optional)</h4>
+<p>A student or reviewer examines how variable the average simulated inventory cost advantage is
+across the recorded held-out evaluation weeks, without refitting forecasting models or changing
+the recommended stocking policy.</p>
+<p><strong>Why this priority</strong>: This optional inference extension complements the Monte Carlo numerical
+experiment. It uses actual held-out policy differences rather than new draws from the forecast
+distribution, and remains outside the required core/checkpoint workflow.</p>
+<p><strong>Independent Test</strong>: Supply a dated, consecutive series of paired held-out costs and fixed block
+indices; verify resampled mean differences, bootstrap standard error, interval endpoints, and
+preservation of each week's pairing. No model fitting or demand sampling is required.</p>
+<p><strong>Acceptance Scenarios</strong>:</p>
+<ol>
+<li><strong>Given</strong> a complete supported evaluation window with fixed costs, <strong>When</strong> this optional analysis
+is requested, <strong>Then</strong> the report shows the observed mean benchmark-minus-optimized cost in
+pounds per week, an approximate 95% bootstrap interval, bootstrap standard error, and settings.</li>
+<li><strong>Given</strong> blocks of consecutive paired weekly outcomes, <strong>When</strong> resampled, <strong>Then</strong> both policies
+retain the same week within every pair, temporal order is retained within each block, and all
+replicates have the original evaluation length.</li>
+<li><strong>Given</strong> a short or gapped evaluation window, invalid settings, or incompatible saved outcomes,
+<strong>When</strong> requested, <strong>Then</strong> the analysis explains its unavailability instead of dropping weeks,
+bridging gaps, or selecting a favorable evaluation period.</li>
+<li><strong>Given</strong> a completed result, <strong>When</strong> reopened, <strong>Then</strong> its configuration and interval reproduce
+in the locked environment. Reports identify dependence/stability assumptions, block-length
+sensitivity, and the absence of model-refitting or model-selection uncertainty.</li>
+</ol>
 <h4>Edge Cases</h4>
 <ul>
 <li><p>Missing required fields; unparseable dates; noninteger quantities; cancellation invoices;
@@ -171,6 +201,9 @@ moved workspace, incompatible saved-result versions, and two workspaces with dif
 </li>
 <li><p>Monte Carlo repetitions with rare support values not sampled, zero estimated standard error,
 tied sample-optimal quantities, invalid sample settings, and reproducibility after workspace reload.</p>
+</li>
+<li><p>Optional bootstrap: too few complete weeks, gaps or duplicate dates, unpaired outcomes, changed
+costs/window, all-constant differences, insufficient blocks, and unsupported saved-result versions.</p>
 </li>
 </ul>
 <h3>Requirements <em>(mandatory)</em></h3>
@@ -285,6 +318,23 @@ MUST respect forecast cutoffs and MUST NOT refit or select forecasting models. R
 distinguish Monte Carlo numerical error from demand/forecast uncertainty and MUST NOT present
 within-model simulation gains as evidence of better held-out outcomes or verified savings.</p>
 </li>
+<li><p><strong>FR-028 (Optional Extension)</strong>: The system MAY provide a per-product moving-block bootstrap of
+paired held-out weekly inventory cost differences. If implemented, it MUST use the same fixed
+costs and predefined evaluation window for both policies, preserve pairs and within-block order,
+and resample recorded outcomes rather than refitting models or generating predictive demand.</p>
+</li>
+<li><p><strong>FR-029 (Conditional)</strong>: When the optional extension is enabled, it MUST report the observed mean
+benchmark-minus-optimized cost, bootstrap standard error, approximate 95% percentile interval,
+evaluation dates/count, replicate count, seed, block length, and prespecified block-length
+sensitivity. Short/gapped windows MUST receive an explained unavailable status; no outcome-driven
+window or block-length selection is permitted.</p>
+</li>
+<li><p><strong>FR-030 (Conditional)</strong>: Optional bootstrap settings, outcome identity, random-stream provenance,
+and complete results MUST persist in the workspace. Reports MUST distinguish this uncertainty
+analysis from Monte Carlo numerical error and forecast intervals, disclose dependence/stability
+and small-sample limitations, and state that model refitting/selection uncertainty and verified
+business savings are not established. Omitting the optional extension MUST NOT fail core readiness.</p>
+</li>
 </ul>
 <h4>Key Entities <em>(include if feature involves data)</em></h4>
 <ul>
@@ -302,6 +352,8 @@ outcomes.</li>
 <li><strong>Monitoring record</strong>: Completed error, EWMA state, frozen limits, and review alert.</li>
 <li><strong>Monte Carlo experiment</strong>: Saved predictive support, fixed policies/costs, sample-size and seed
 configuration, repeated estimates, standard errors, sampled optima, and exact-model regret.</li>
+<li><strong>Block-bootstrap analysis (optional)</strong>: Paired held-out outcomes, fixed costs/window, block
+lengths, bootstrap settings/streams, replicate means, standard error, intervals, and limitations.</li>
 <li><strong>Experiment record</strong>: Dataset and source versions, protocol, configuration, outputs, and limitations.</li>
 </ul>
 <h3>Success Criteria <em>(mandatory)</em></h3>
@@ -351,6 +403,16 @@ sampled optima match exhaustive integer search. Their exact expected-cost regret
 within absolute tolerance 0.00000001. Identical saved random configuration reproduces the
 experiment in the locked environment, and a new seed leaves primary exact results unchanged.</p>
 </li>
+<li><p><strong>SC-013 (Conditional)</strong>: If the optional bootstrap is implemented, one eligible product report
+includes the observed mean paired cost difference, bootstrap standard error, approximate 95%
+interval, and every prespecified sensitivity result or reason unavailable. Constant-difference
+fixtures give their exact mean, zero bootstrap standard error, and a degenerate interval.</p>
+</li>
+<li><p><strong>SC-014 (Conditional)</strong>: Fixed-index fixtures preserve pairs and within-block order, produce the
+intended number of weeks, and match direct mean/interval calculations. Same-input saved analyses
+reproduce; gapped/short windows are withheld; bootstrap changes leave forecasts, inventory
+quantities, and Monte Carlo results unchanged. These criteria apply only when implemented.</p>
+</li>
 </ul>
 <h3>Assumptions</h3>
 <ul>
@@ -377,12 +439,16 @@ deferred; future validated imports must use the same managed-workspace lifecycle
 distribution. It adds no demand observations or tail support. More draws reduce numerical
 sampling error, not uncertainty caused by an incorrect demand model. Historical held-out sales
 replay remains the principal check of policy performance. No new forecasting model is introduced.</li>
+<li>The block bootstrap is an optional post-evaluation extension, not a prerequisite for the core
+app, Monte Carlo experiment, or original checkpoint. It assumes approximately stable paired loss
+differences with short-range dependence over the evaluation window; resampling does not repair
+structural breaks, stockout censoring, or insufficient history. No model is refitted or reselected.</li>
 <li>There are no additional course-rubric constraints. The checkpoint is a working local project;
 public deployment and optional visual dashboards follow only if time remains afterward.</li>
 </ul>
 <h2>Technical Plan</h2>
 <p><strong>Branch</strong>: No git branch created; resolver feature identifier: <code>001-forecast-inventory</code>
-| <strong>Date</strong>: 2026-10-26 | <strong>Updated</strong>: 2026-11-23 | <strong>Spec</strong>: <a href="specs/001-forecast-inventory/spec.md">spec.md</a></p>
+| <strong>Date</strong>: 2026-10-26 | <strong>Updated</strong>: 2026-12-16 | <strong>Spec</strong>: <a href="specs/001-forecast-inventory/spec.md">spec.md</a></p>
 <p><strong>Input</strong>: <code>specs/001-forecast-inventory/spec.md</code>, interview decisions, and constitution v1.0.0.
 <strong>Status</strong>: Design only. No application code, data profiling, dependency installation, or execution
 of statistical models has occurred. Numerical defaults below are planning decisions to freeze before
@@ -484,6 +550,7 @@ src/forecastguard/
 ├── uncertainty.py
 ├── inventory.py
 ├── monte_carlo.py                     # Bounded estimation/optimization experiment
+├── bootstrap.py                       # Optional paired weekly block bootstrap
 ├── monitoring.py
 ├── workspace.py                       # Save/open, compatibility checks, managed paths
 └── cli.py
@@ -698,8 +765,9 @@ Default illustrative costs are <code>c_o=1, c_u=3</code>, labeled hypothetical a
 recompute policy arithmetic against cached historical predictive supports, not forecasts or winners.</p>
 <p>Historical replay is the principal simulation. Do not describe it as observed lost demand,
 verified business savings, a causal effect, or proof of optimal real-world replenishment.
-No significance test for cost improvement is needed at checkpoint; correlated weekly outcomes
-and small samples make unsupported precision inappropriate.</p>
+No significance test for cost improvement is needed at checkpoint. The optional block-bootstrap
+extension below provides exploratory intervals after core evaluation; it does not establish
+verified savings, nominal coverage, or an outcome-dependent model-selection criterion.</p>
 <h3>Monte Carlo Estimation and Simulation-Based Optimization</h3>
 <p><strong>Added 2026-11-23</strong>: Include this bounded statistical computing experiment on demand for one
 supported product and Monday origin at a time, reusing its saved predictive support. This is an
@@ -769,6 +837,88 @@ Keep experiment settings separately hashed from the forecasting protocol. Persis
 the workspace save/open lifecycle; a new seed invalidates only the Monte Carlo bundle. Save the
 completed experiment settings as well as result references. Saving large draw arrays is optional if streams reproduce under the locked environment. Do not mark a
 partial experiment complete. Raw customer-level data are not needed for this experiment.</p>
+<h3>Optional Paired Moving-Block Bootstrap of Inventory Costs</h3>
+<p><strong>Added 2026-12-16 — optional extension</strong>. Implement only after the core forecasting, policy replay,
+and Monte Carlo workflows pass their checks. Omission is not a failed core/checkpoint requirement.
+Planning allowance: 2–3 additional implementation/documentation hours, subject to actual validation;
+this is not a change to the historical November checkpoint schedule or a measured runtime claim.</p>
+<h4>Estimand, inputs, and eligibility</h4>
+<p>For one product and fixed positive cost pair, use completed held-out policy outcomes from the full
+predefined evaluation window. Let <code>delta_t = cost_benchmark_t - cost_optimized_t</code>; estimate the mean
+of these weekly paired differences in pounds/week. Positive values favor the optimized policy.
+Keep each paired observation together: resampling the difference directly is equivalent to applying
+identical resampled indices to the two cost arrays. Do not independently resample the policies.</p>
+<p>Require at least 20 matched, finite, consecutive Monday-origin weeks, and complete paired outcomes
+for every week in the predefined window. Never compress a missing week into an apparently adjacent
+pair or pick a favorable contiguous subwindow after seeing results. Missing/duplicate dates,
+withheld policy weeks, inconsistent costs/protocols, or a short window yield an explained unavailable
+status. Use one product at a time; do not pool products as independent weeks. The default window is
+the previously defined final-test period. A different window must be explicitly recorded before
+its comparative results are used; if selected after viewing them, disclose that choice as exploratory.</p>
+<p>This is retrospective inference after outcomes are observed. It cannot feed back into forecast
+selection, residual calibration at earlier origins, stocking quantities, or the predefined test.
+Neither the bootstrap nor a new seed may rewrite the underlying paired outcomes.</p>
+<h4>Algorithm and fixed design defaults</h4>
+<p>Use a non-circular moving-block bootstrap: construct all <code>n-l+1</code> overlapping consecutive blocks of
+length <code>l</code> from the dated delta sequence. For each replicate, sample <code>ceil(n/l)</code> block starts
+uniformly with replacement, concatenate the selected blocks in their original within-block order,
+and truncate only the final sampled block so the replicate contains exactly n observations.
+Resampling order is for computing a mean, not for fitting a time-series model to artificial dates.</p>
+<p>Default primary length is <code>l=4</code> weeks, with prespecified sensitivity lengths <code>l=2</code> and <code>l=6</code> weeks.
+These are project defaults, not theoretically optimal lengths. A length is supported only if
+<code>1 &lt;= l &lt;= n</code> and <code>floor(n/l) &gt;= 4</code>; also retain the overall n&gt;=20 eligibility gate. Withhold the
+primary interval if its length is unsupported. Report any unavailable sensitivity length and its
+reason rather than changing the window. About 26 test weeks still give few effective blocks;
+passing these practical gates is not a guarantee of reliable inference.</p>
+<p>Use R=2,000 replicates per supported length, explicit NumPy <code>PCG64</code>, root seed 615, and a distinct
+bootstrap stream namespace, e.g. <code>SeedSequence([615, 2, l])</code>, with child streams per replicate.
+Record the root entropy, namespace, length, spawn keys/scheme, generator and dependency versions.
+Keep these streams and their cache independent of the existing Monte Carlo experiment. Reject
+noninteger/negative seeds, R&lt;2, invalid lengths, and nonfinite cost differences. Settings must be
+saved before sampling; never choose the narrowest or most favorable sensitivity interval as primary.</p>
+<p>For replicate means <code>m_1,...,m_R</code> calculate:</p>
+<pre><code class="language-text">observed_mean = mean_t(delta_t)
+bootstrap_SE = sample_standard_deviation(m_1,...,m_R, ddof=1)
+percentile_interval_95 = [Q_boot(.025), Q_boot(.975)]
+bootstrap_bias_diagnostic = mean_r(m_r) - observed_mean
+</code></pre>
+<p><code>Q_boot(p)</code> is the smallest replicate mean whose empirical cumulative probability is at least p.
+Use the same quantile convention for all lengths. The bootstrap standard error is the spread of
+replicate means; do NOT divide it by sqrt(R). More replicates reduce bootstrap simulation noise,
+not uncertainty from having only n evaluation weeks. A constant delta sequence gives zero spread
+and coincident endpoints; label that a degenerate empirical result, not certainty about future savings.</p>
+<h4>Interpretation and output</h4>
+<p>Show observed mean, bootstrap SE, approximate 95% percentile interval, bootstrap mean/bias diagnostic,
+length, R, seed, date range, n, and number of possible blocks. Include a small sensitivity table for
+l=2/4/6 and a weekly-difference plot for assessing stability. Clearly label the primary length.
+No hypothesis-test p-values, probability-of-business-savings labels, or guaranteed coverage claims.
+An interval crossing zero is compatible with either direction under the approximation; an interval
+excluding zero remains conditional on the bootstrap assumptions, recorded policy sequence, and
+sales-as-demand simulation. No interval outcome is a project acceptance requirement.</p>
+<p>Block resampling preserves dependence within sampled blocks while approximating longer-range
+structure. Meaningful inference requires approximately stable differences and sufficiently short
+memory. Large trends, regime changes, or outcome-driven selection undermine that interpretation;
+flag these concerns and use descriptive reporting when the stability assumption is not defensible.
+Do not claim a successful stationarity test proves validity. With the short test history, all intervals
+are exploratory and block-length sensitivity must remain visible.</p>
+<p>The extension does not refit models or repeat model search; it therefore does not propagate full
+model-fitting/selection uncertainty, reconstruct latent demand, or establish causal business savings.
+It complements Monte Carlo numerical-error estimates and remains distinct from a demand prediction
+interval. Statistical background: <a href="https://www.stat.cmu.edu/~cshalizi/dst/18/lectures/18/lecture-18.html">CMU, Simulation for Inference: The Bootstrap</a>.</p>
+<h4>Persistence, interface, and checks</h4>
+<p>Add an optional <strong>Bootstrap policy comparison</strong> action to the historical inventory comparison, not
+the single-future-week forecast. Reuse saved paired historical outcomes; no model fitting or demand
+sampling occurs. Save a separate immutable completed bundle with source run/outcome hash, product,
+window, costs, settings/stream provenance, replicate means, per-length summaries and completion state.
+Add optional settings/result references to the workspace. Cost/window/outcome or bootstrap-code
+changes invalidate only affected bootstrap results; a seed/length change does not alter forecasts,
+primary inventory decisions or existing Monte Carlo bundles. Reopen only compatible complete bundles.</p>
+<p>Verify fixed block-index fixtures, within-block order, paired indices, exact output length including
+final truncation, direct mean/percentile calculations, and SE without sqrt(R) division. Cover constant
+and zero differences, short/gapped windows, unsupported lengths, independent stream namespaces,
+workspace replay, and unchanged primary results. Tests must not demand a positive policy difference,
+a narrow interval, or nominal coverage from a single observed dataset. This amendment creates design
+documents only; it does not execute these checks or compute any bootstrap intervals.</p>
 <h3>Monitoring</h3>
 <p>Use signed weekly errors <code>e=actual-model forecast</code>. Positive errors mean underprediction. Monitor
 the frozen selected structure over test weeks; never use current unfinished-week outcomes.
@@ -909,6 +1059,12 @@ locked generator environment; missing or partial bundles are not shown as comple
 </li>
 </ul>
 <p>These are planned checks, not test results from an implemented application.</p>
+<ul>
+<li>Optional bootstrap, if implemented: complete paired consecutive held-out weeks, fixed costs,
+moving-block/truncation fixtures, correct bootstrap SE and percentile endpoints, degenerate cases,
+block-length sensitivity/unavailability, independent stream replay and saved-workspace recovery.
+Omission does not block the core acceptance gate; no bootstrap feature is implemented here.</li>
+</ul>
 <h3>Milestones, Budget, and Risks</h3>
 <table>
 <thead>
@@ -1000,6 +1156,9 @@ still cannot be met, report the specific incomplete scope rather than quietly cl
 </tr>
 </tbody>
 </table>
+<p>Optional bootstrap scope added December 16 is budgeted separately at approximately 2–3 hours and
+must not displace core numerical validation. Avoid automatic all-product analyses, nested refitting,
+and new dependencies; the existing NumPy stack suffices for the specified algorithm.</p>
 <h3>Complexity Tracking</h3>
 <p>No constitution violations or extra infrastructure. Exact expectations and the integer quantile
 remain the primary solution. A separate bounded Monte Carlo module supplies numerical experiments

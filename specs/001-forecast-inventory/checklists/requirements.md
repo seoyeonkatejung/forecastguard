@@ -2,7 +2,7 @@
 
 **Purpose**: Validate specification completeness and quality before proceeding to implementation planning
 **Created**: 2026-10-26
-**Reviewed**: 2026-11-23 — persistence, local setup, and Monte Carlo additions
+**Reviewed**: 2026-12-16 — optional paired block-bootstrap addition
 **Feature**: [spec.md](../spec.md)
 
 ## Content Quality
@@ -49,12 +49,16 @@ Evidence mapping:
 - FR-025–027: Story5, SC-011–012; seeded paired sampling, exact references, sample-average
   optimization/regret, numerical-error interpretation and experiment persistence.
 
+- FR-028–030: Optional Story6 and conditional SC-013–014; paired moving blocks, complete-window
+  gates, approximate percentile interval, correct SE, sensitivity, assumptions and persistence.
+  Conditional requirements do not make this extension a core/checkpoint acceptance gate.
+
 Interview changes retained: any product selectable (not restricted to demo examples); built-in data
 first; trend and seasonality included; per-product model search required; weekly decisions; both
 positive user costs; historical sales policy replay; local checkpoint; no extra course constraints.
 
 Technical defaults, including eligibility and four 26-week blocks, are identified as design defaults
-and require the initial intake audit before final-test performance is inspected. The workspace/setup
-and Monte Carlo additions were reviewed against all 16 checklist items; runtime acceptance remains
-unverified. No workbook data were inspected and no application tests were run during
-specification/planning.
+and require the initial intake audit before final-test performance is inspected. The workspace/setup,
+Monte Carlo and optional bootstrap additions were reviewed against all 16 checklist items;
+Runtime acceptance remains unverified. Bootstrap is documentation only and no interval was computed.
+No workbook data were inspected and no application tests were run during specification/planning.
