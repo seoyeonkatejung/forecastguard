@@ -7,6 +7,8 @@ retailers outside the UK. It is especially suited to UK retail use cases since i
 and demonstration models are trained and evaluated on UK orders from Online Retail II, with UK-date
 and GBP defaults. This does not establish an accuracy advantage for every UK dataset.
 
+This app is trained based on online retail dataset from UK. 
+
 Online Retail II (`online_retail_II 2.xlsx` locally) supplies training, calibration, validation and
 held-out testing for the demonstration. Models are fitted separately to each dataset's own product
 history; the app does not transfer one pretrained UK model unchanged to other retailers. The current
