@@ -3,7 +3,7 @@
 ForecastGuard is a demand forecasting and inventory decision-support prototype relevant to Manufacturing DX, demonstrated using retail sales data.
 
 ForecastGuard is intended for anyone working with a compatible retail sales dataset, including
-retailers outside the UK. It is especially suited to UK retail use cases because its development
+retailers outside the UK. It is especially suited to UK retail use cases since its development
 and demonstration models are trained and evaluated on UK orders from Online Retail II, with UK-date
 and GBP defaults. This does not establish an accuracy advantage for every UK dataset.
 
