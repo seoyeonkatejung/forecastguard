@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "forecastguard"
+version = "0.2.0"
+description = "Auditable retail forecasting and single-period inventory decisions"
+requires-python = ">=3.12,<3.13"
+dependencies = ["streamlit", "duckdb", "pandas", "numpy", "scipy", "statsmodels", "plotly", "openpyxl"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

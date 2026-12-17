@@ -1,0 +1,75 @@
+{
+  "version": 3,
+  "profile": "compact",
+  "blocks": {
+    "initial": [
+      "2010-12-06",
+      "2011-03-06"
+    ],
+    "calibration": [
+      "2011-03-07",
+      "2011-06-05"
+    ],
+    "selection": [
+      "2011-06-06",
+      "2011-09-04"
+    ],
+    "test": [
+      "2011-09-05",
+      "2011-12-04"
+    ]
+  },
+  "history_weeks": 13,
+  "active_weeks": 7,
+  "error_min": 13,
+  "error_max": 52,
+  "minimum_selection_weeks": 10,
+  "demo_origin": "2011-12-05",
+  "candidates": [
+    "SN7",
+    "ES_N_N",
+    "ES_A_N",
+    "ES_Ad_N",
+    "ES_N_A7",
+    "ES_A_A7",
+    "ES_Ad_A7",
+    "SARIMA"
+  ],
+  "tie_atol": 1e-08,
+  "sarima_order": [
+    1,
+    0,
+    1
+  ],
+  "sarima_seasonal_order": [
+    1,
+    0,
+    0,
+    7
+  ],
+  "sarima_maxiter": 200,
+  "optimizer_preference": [
+    "lbfgs",
+    "powell",
+    "nm"
+  ],
+  "optimizer_policy": "past-only convergence and likelihood pilot; fixed before calibration",
+  "ES_optimizer": "L-BFGS-B",
+  "ES_maxiter": 1000,
+  "metrics": {
+    "primary": "weekly MAE",
+    "secondary": [
+      "RMSE",
+      "CRPS",
+      "coverage80",
+      "coverage95",
+      "width80",
+      "width95"
+    ]
+  },
+  "weights": "equal complete weeks",
+  "rounding": "floor(x+0.5), clipped at zero",
+  "ewma_lambda": 0.2,
+  "note": "Exploratory short-history protocol: 13-error minimum, coarse tails, approximately 13 held-out weeks. Does not satisfy the original 104-week evidence target.",
+  "hash": "316f2271246f4eb689df9f7d44a286e280d947e160d736568f5f7b5e1e54d125"
+}
