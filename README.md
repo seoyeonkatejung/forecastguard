@@ -17,3 +17,8 @@ dataset-specific fitting/evaluation. See [SPEC.md](SPEC.md) for scope and requir
 
 Datasets: 
 https://archive.ics.uci.edu/dataset/502/online%2Bretail%2Bii 
+
+Statistical Methods:
+Optimize predictive model using Quasi-Newton methods (L-BFGS-B)
+Monte Carlo simulations
+Optional block-bootstrap analysis of paired inventory cost differences
