@@ -34,15 +34,19 @@ not invented zero scores. At least 13 complete Monday–Sunday weeks allow a poi
 ## Views
 
 - **Overview:** decision cutoff, point forecast, validation-selected model and held-out evidence.
-- **Forecast:** daily point forecast, weekly intervals and empirical support size. The model point
-  forecast and empirical predictive mean are deliberately separate.
+- **Forecast:** the **Forecast model** dropdown defaults to the best model by rolling validation.
+  Choose another candidate to see its daily and weekly predictions for the selected decision week.
+  Its intervals use only earlier errors from that same model; failures are shown explicitly.
+  Previewing a model leaves the validation winner and inventory recommendations unchanged.
+  In short-history mode only the prespecified seasonal-naive baseline is available.
+  The model point forecast and empirical predictive mean are deliberately separate.
 - **Model comparison:** all eight validation candidates, common-week held-out metrics, failures,
   explicit SARIMA optimizer pilot and its separate prespecified test comparison.
 - **Inventory lab:** positive hypothetical costs, exact integer stock, expectations, prior-eight-week
   benchmark, paired historical simulation, Monte Carlo and optional bootstrap.
 - **Reliability:** frozen-reference signed-error EWMA. Alerts are review signals, not causal diagnoses.
 - **Data & audit:** input checksum, source/target exclusions, SQL, protocol, versions and bundle download.
-- **Recording guide:** actual-app route and the supplied course's video/submission requirements.
+- **Recording guide (local app only):** actual-app route and course video/submission requirements.
 
 Changing costs does not change model selection or refit forecasts. Apply cost edits with **Compare
 policies**; invalid costs are not saved. Navigate or click **Save** to persist valid choices. Opening

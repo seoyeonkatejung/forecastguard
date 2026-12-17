@@ -23,7 +23,8 @@ from forecastguard.hosting import resolve_workspace
 from forecastguard.protocol import make_protocol,examples,series_for,MODEL_LABELS
 from forecastguard.analysis import analyze,origin_view,analysis_key
 from forecastguard.short_ui import render_short
-from forecastguard.evaluation import decision,replay
+from forecastguard.evaluation import decision,replay,support_at
+from forecastguard.forecasting import forecast
 from forecastguard.experiments import run_mc,run_bootstrap,mc_settings
 
 st.set_page_config(page_title='ForecastGuard · Retail decisions',page_icon='◈',layout='wide',initial_sidebar_state='expanded')
@@ -77,6 +78,22 @@ def show_table(rows, **kwargs):
 def read_prepared(path: str,snapshot: str):
     """Cache immutable prepared aggregates; workspaces persist them across processes."""
     return Workspace(path).load_data()
+
+
+@st.cache_data(show_spinner=False)
+def forecast_model_view(result: dict,y: pd.Series,origin: str,model: str) -> dict:
+    """Preview one candidate with only pre-cutoff observations and same-model errors."""
+    if model==result['winner']:
+        return origin_view(result,y,origin)
+    protocol=result['protocol']
+    if model not in protocol['candidates'] or origin<protocol['blocks']['test'][0]:
+        return {'status':'unavailable','reason':'This model or decision week is outside the evaluated protocol.'}
+    rows=[r for r in result['records'] if r['model']==model and r['origin']==origin and r['block']=='test']
+    row=rows[0] if rows else forecast(y,pd.Timestamp(origin),model,protocol,result.get('solver'))
+    if row['status']!='ok':
+        return {'status':'unavailable','reason':row.get('reason','The model could not produce a forecast.')}
+    support=support_at(result['records'],model,origin,row['point'],protocol)
+    return {'status':'ok','forecast':row,'support':support}
 
 
 def hydrate(workspace: Workspace) -> None:
@@ -476,6 +493,9 @@ if (dataset_source=='built_in_uk'
                 'opening hours or invoice-processing schedule.')
 
 if protocol['profile']=='short':
+    if st.session_state.active_view=='Forecast':
+        st.selectbox('Forecast model',['SN7'],format_func=lambda m:'Seasonal naive · prespecified short-history baseline',disabled=True)
+        st.caption('Model comparison requires at least 52 complete weeks. Short-history mode uses one prespecified baseline.')
     render_short(data,result,y,workspace,figure,show_table)
     save_choices(workspace)
     st.stop()
@@ -486,10 +506,10 @@ if st.session_state.get('origin') not in origins:
 origin=st.selectbox('Decision week · Monday–Sunday',origins,key='origin',
     format_func=lambda d:f'{d} → {(pd.Timestamp(d)+pd.Timedelta(days=6)).date()}'+(' · unscored historical demo' if d==protocol['demo_origin'] else ' · held-out replay'))
 view=origin_view(result,y,origin)
-if view['status']!='ok':
+if view['status']!='ok' and st.session_state.active_view!='Forecast':
     st.warning(view['reason'])
     st.stop()
-support=view['support']
+support=view.get('support',{'status':'unavailable','reason':view.get('reason','Forecast unavailable')})
 winner=result['winner']
 currency=data.metadata['settings'].get('currency','GBP')
 symbol={'GBP':'£','USD':'$','EUR':'€','CAD':'C$','AUD':'A$'}.get(currency,currency+' ')
@@ -500,7 +520,8 @@ primary={r['model']:r for r in result['point_metrics']}
 selected_mae=primary[winner]['MAE']
 base_mae=primary['SN7']['MAE']
 page=st.session_state.active_view
-st.caption(f'Cutoff: {view["forecast"]["cutoff"]} · Next 7 local calendar dates · Saved results reopened' if st.session_state.get('cache_hit') else f'Cutoff: {view["forecast"]["cutoff"]} · Seven calendar days · Analysis saved')
+display_cutoff=str((pd.Timestamp(origin)-pd.Timedelta(days=1)).date())
+st.caption(f'Cutoff: {display_cutoff} · Next 7 local calendar dates · Saved results reopened' if st.session_state.get('cache_hit') else f'Cutoff: {display_cutoff} · Seven calendar days · Analysis saved')
 
 if page=='Overview':
     st.subheader('This week, with the evidence beside it.')
@@ -534,20 +555,42 @@ if page=='Overview':
 
 elif page=='Forecast':
     st.subheader('One complete week. One explicit cutoff.')
-    if support['status']=='ok':
-        c=st.columns(4)
-        c[0].metric('Model weekly point',f'{view["forecast"]["point"]:,.1f}')
-        c[1].metric('Predictive mean',f'{support["mean"]:,.1f}')
-        c[2].metric('Weekly 80% interval',f'{support["low80"]:,.0f}–{support["high80"]:,.0f}')
-        c[3].metric('Weekly 95% interval',f'{support["low95"]:,.0f}–{support["high95"]:,.0f}')
-        st.caption(f'{support["size"]} prior completed weekly errors · {support["distinct"]} distinct demand values · quantile resolution {support["quantile_resolution"]:.1%} · clipped fraction {support["clipped_fraction"]:.1%}')
+    model_options=[winner]+[m for m in protocol['candidates'] if m!=winner]
+    if st.session_state.get('forecast_model_identity')!=result['cache_key']:
+        st.session_state.forecast_model=winner
+        st.session_state.forecast_model_identity=result['cache_key']
+    if st.session_state.get('forecast_model') not in model_options:
+        st.session_state.forecast_model=winner
+    forecast_model=st.selectbox('Forecast model',model_options,key='forecast_model',
+        format_func=lambda m:f'{MODEL_LABELS[m]} · {m}'+(' · Best by validation (default)' if m==winner else ''))
+    st.caption(f'Best by rolling validation: {MODEL_LABELS[winner]} ({winner}). '
+        'Choose another model to explore its predictions for the same decision week. '
+        'This preview does not change the selected model or inventory recommendations.')
+    with st.spinner('Preparing selected model forecast…'):
+        forecast_view=forecast_model_view(result,y,origin,forecast_model)
+    if forecast_view['status']!='ok':
+        st.warning(f'{MODEL_LABELS[forecast_model]} forecast unavailable: {forecast_view["reason"]}')
     else:
-        st.info(support['reason'])
-    dates=pd.date_range(origin,periods=7)
-    fig=figure('Daily point forecast · uncertainty is defined for the weekly total','Units / day')
-    fig.add_trace(go.Bar(x=dates,y=view['forecast']['daily'],name='Daily forecast',marker_color='#087f8c'))
-    st.plotly_chart(fig,width='stretch')
-    show_table([{'date':str(d.date()),'forecast_units':v} for d,v in zip(dates,view['forecast']['daily'])])
+        forecast_row=forecast_view['forecast']
+        forecast_support=forecast_view['support']
+        st.caption(f'Displaying {MODEL_LABELS[forecast_model]} ({forecast_model}) · cutoff {forecast_row["cutoff"]}')
+        c=st.columns(4)
+        c[0].metric('Model weekly point',f'{forecast_row["point"]:,.1f}')
+        if forecast_support['status']=='ok':
+            c[1].metric('Predictive mean',f'{forecast_support["mean"]:,.1f}')
+            c[2].metric('Weekly 80% interval',f'{forecast_support["low80"]:,.0f}–{forecast_support["high80"]:,.0f}')
+            c[3].metric('Weekly 95% interval',f'{forecast_support["low95"]:,.0f}–{forecast_support["high95"]:,.0f}')
+            st.caption(f'{forecast_support["size"]} prior completed errors from {forecast_model} · {forecast_support["distinct"]} distinct demand values · quantile resolution {forecast_support["quantile_resolution"]:.1%} · clipped fraction {forecast_support["clipped_fraction"]:.1%}')
+        else:
+            st.info('Selected-model uncertainty unavailable: '+forecast_support['reason'])
+        if forecast_model!=winner:
+            st.caption('Alternative-model preview: intervals use this model’s available earlier calibration/selection errors and any saved test errors. This preview is not a new held-out model ranking.')
+        dates=pd.date_range(origin,periods=7)
+        fig=figure(f'{MODEL_LABELS[forecast_model]} · daily point forecast','Units / day')
+        fig.add_trace(go.Bar(x=dates,y=forecast_row['daily'],name=f'{forecast_model} daily forecast',marker_color='#087f8c'))
+        st.plotly_chart(fig,width='stretch')
+        st.caption('Uncertainty intervals describe the weekly total, not individual daily bars.')
+        show_table([{'date':str(d.date()),'forecast_units':v} for d,v in zip(dates,forecast_row['daily'])])
     st.info('The final demonstration week is historical and remains unscored because it is only partly observed or beyond the file. No forecast here refers to the current calendar year.')
 
 elif page=='Model comparison':
