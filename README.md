@@ -26,9 +26,9 @@ Monte Carlo simulations\
 Optional block-bootstrap analysis of paired inventory cost differences
 
 
-How to use it:\
-1. After opening the app, set the working directory presented in left down corner.\
-2. Then, click add or replace a dataset. Upload your own retail dataset or explore the built-in UK retail demo.\
-3. Before analyzing, make sure to check whether you want data cleaning or not.\
+How to use it:
+1. After opening the app, set the working directory presented in left down corner.
+2. Then, click add or replace a dataset. Upload your own retail dataset or explore the built-in UK retail demo.
+3. Before analyzing, make sure to check whether you want data cleaning or not.
 4. Then, select which product you want to analyze and forecast.
 5. Explore analysis options in left top side bars (forecast results, model comparison, inventory lab, reliability, data&audit)
