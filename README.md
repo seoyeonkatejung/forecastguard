@@ -12,3 +12,6 @@ held-out testing for the demonstration. Models are fitted separately to each dat
 history; the app does not transfer one pretrained UK model unchanged to other retailers. The current
 checkpoint uses built-in UK data; general uploads remain future work with compatibility checks and
 dataset-specific fitting/evaluation. See [SPEC.md](SPEC.md) for scope and requirements.
+
+Datasets: 
+https://archive.ics.uci.edu/dataset/502/online%2Bretail%2Bii 
